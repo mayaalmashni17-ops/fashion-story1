@@ -1,0 +1,32 @@
+# Standalone Render Blueprint for the new fashion-story project.
+# The free database must be available in the intended workspace.
+services:
+  - type: web
+    name: fashion-story
+    runtime: node
+    region: oregon
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: npm run db:setup && export AUTH_URL="$RENDER_EXTERNAL_URL" && exec ./node_modules/.bin/next start -H 0.0.0.0 -p "$PORT"
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fashion-story-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+databases:
+  - name: fashion-story-db
+    databaseName: fashion_story
+    region: oregon
+    plan: free
+    ipAllowList: []

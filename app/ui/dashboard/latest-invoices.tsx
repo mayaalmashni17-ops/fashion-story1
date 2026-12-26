@@ -1,0 +1,65 @@
+import Link from 'next/link';
+import { formatCurrency } from '@/app/lib/utils';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import clsx from 'clsx';
+import Image from 'next/image';
+import { lusitana } from '@/app/ui/fonts';
+import { fetchLatestInvoices } from '@/app/lib/data';
+
+export default async function LatestInvoices() {
+  const latestInvoices = await fetchLatestInvoices();
+
+  return (
+    <div className="flex w-full flex-col md:col-span-4">
+      <h2 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
+        أحدث الفواتير
+      </h2>
+      <div className="flex grow flex-col justify-between rounded-xl bg-gray-50 p-4">
+        <div className="bg-white px-3">
+          {latestInvoices.map((invoice, i) => {
+            return (
+              <div
+                key={invoice.id}
+                className={clsx(
+                  'flex flex-row items-center justify-between gap-2 py-4',
+                  {
+                    'border-t': i !== 0,
+                  },
+                )}
+              >
+                <div className="flex min-w-0 items-center">
+                  <Image
+                    src={invoice.image_url}
+                    alt={`${invoice.name}`}
+                    className="me-3 rounded-full"
+                    width={32}
+                    height={32}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold md:text-base">
+                      {invoice.name}
+                    </p>
+                    <p className="hidden text-sm text-gray-500 sm:block">
+                      {invoice.date}
+                    </p>
+                  </div>
+                </div>
+                <p
+                  className={`${lusitana.className} shrink-0 text-sm font-medium md:text-base`}
+                >
+                  <bdi>{formatCurrency(invoice.amount)}</bdi>
+                </p>
+              </div>
+            );
+          })}
+        </div>
+        {!latestInvoices.length && (
+          <p className="py-8">ستظهر فواتيرك هنا بعد تأكيد أول طلب.</p>
+        )}
+        <Link className="more pt-4" href="/dashboard/invoices">
+          كل الفواتير <ArrowLeftIcon className="h-5 w-5" />
+        </Link>
+      </div>
+    </div>
+  );
+}
