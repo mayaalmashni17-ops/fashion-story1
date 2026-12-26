@@ -1,0 +1,26 @@
+# Maya workspace deployment: use the existing next1 PostgreSQL instance
+# without adopting, replacing, or modifying its original database.
+services:
+  - type: web
+    name: fashion-story
+    runtime: node
+    region: virginia
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: node scripts/start-shared-db.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_ADMIN_URL
+        fromDatabase:
+          name: next1
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
