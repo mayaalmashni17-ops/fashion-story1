@@ -6,8 +6,8 @@ services:
       dockerfile: Dockerfile
     image: fashion-story:node20
     ports:
-      - "3000:3000"
-    environment:
+- "127.0.0.1:8850:3000" 
+environment:
       DATABASE_URL: "postgresql://fashion_story:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}@db:5432/fashion_story"
       AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET in .env.docker}"
       AUTH_URL: "http://localhost:3000"
