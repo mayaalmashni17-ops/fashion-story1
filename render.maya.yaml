@@ -21,6 +21,6 @@ services:
       - key: AUTH_TRUST_HOST
         value: "true"
       - key: NODE_VERSION
-        value: "24"
+        value: "20.20.2"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"

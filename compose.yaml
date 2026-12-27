@@ -1,0 +1,41 @@
+name: fashion-story
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fashion-story:node20
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://fashion_story:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}@db:5432/fashion_story"
+      AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET in .env.docker}"
+      AUTH_URL: "http://localhost:3000"
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      COURSE_DB_DEMO: "0"
+      DEMO_SLOW: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_USER: fashion_story
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}"
+      POSTGRES_DB: fashion_story
+    volumes:
+      - fashion_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  fashion_pgdata:
